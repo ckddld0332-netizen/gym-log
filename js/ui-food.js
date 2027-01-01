@@ -64,7 +64,7 @@ export function createFoodUI({ S, commit, render, sheet, ask, field, numAttr, es
         <button class="main big" data-act="foodsave" ${n || !pending.length ? 'disabled' : ''}>저장</button><button style="width:100%;margin-top:8px" data-act="foodback">글 고치기</button></section>`;
     }
     const freq = frequent();
-    return `${head}${saved.length ? `<section class="card">${summary(totals(saved))}${rows(saved, 'saved')}</section>` : ''}
+    return `${head}${saved.length ? `<section class="card">${summary(totals(saved))}${rows(saved, 'saved')}<button class="danger" style="width:100%;margin-top:12px" data-act="foodclear">이 날 식단 모두 지우기</button></section>` : ''}
       <section class="card"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">${saved.length ? '더 추가하기' : '먹은 것 적기'}</h2><button data-act="foodcopy">어제 복사</button></div>
         <textarea data-food rows="7" aria-label="먹은 음식">${esc(textOf())}</textarea>
         <p class="dim">예: 계란 3개, 식빵 + 꿀, 대패 200g<br>모르는 음식은 이름 600kcal 27g처럼 적어도 돼요.</p>
@@ -189,6 +189,12 @@ export function createFoodUI({ S, commit, render, sheet, ask, field, numAttr, es
       setText(t.slice(0, end) + add + t.slice(end));
       caret = end + add.length;
       render();
+    },
+    async foodclear() {
+      const day = date, n = itemsOf(day).length;
+      if (!n || !(await ask('이 날 식단을 모두 지울까요?', `${mdw(dayTs(day))} 음식 ${n}개를 지워요. 되돌릴 수 없어요.`, '모두 지우기', 'danger'))) return;
+      delete S().days[day];
+      commit(); scrollTo(0, 0); toast('식단을 지웠어요.');
     },
     fooditem: (d) => editItem(d.w, Number(d.i)),
     async foodgoals() {

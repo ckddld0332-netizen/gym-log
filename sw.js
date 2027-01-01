@@ -1,8 +1,8 @@
 // 앱 파일을 저장해 두고 인터넷 없이 연다.
 // 파일을 고친 뒤에는 `node tools/release.mjs`로 아래 두 줄을 갱신한다.
 // 새 버전은 운동 중에 바뀌지 않도록 앱을 완전히 닫았다 열 때 적용된다.
-const VERSION = 'v4';
-const FILES = {"icon-192.png":"42b21fd0811cabfe","icon-512.png":"3a3192874491daf4","index.html":"66d2a5c6deb95ceb","js/calc.js":"8c84f162122bc0bc","js/catalog.js":"220903bdd7dfbcdf","js/food.js":"deedbdf8fb63ae1a","js/foods.js":"38dd1114d506326a","js/store.js":"176f3177b509c73f","js/ui-food.js":"10fc230569a66b7d","js/ui.js":"fe4e1caf4e900e0e","js/version.js":"bfa8991a9e0fd669","manifest.webmanifest":"bb7bd6924c3a28ce","style.css":"c41c5aab66f3a5ba"};
+const VERSION = 'v5';
+const FILES = {"icon-192.png":"42b21fd0811cabfe","icon-512.png":"3a3192874491daf4","index.html":"66d2a5c6deb95ceb","js/calc.js":"8c84f162122bc0bc","js/catalog.js":"220903bdd7dfbcdf","js/food.js":"deedbdf8fb63ae1a","js/foods.js":"38dd1114d506326a","js/store.js":"176f3177b509c73f","js/ui-food.js":"977c720820a5ba7f","js/ui.js":"fe4e1caf4e900e0e","js/version.js":"ac1c3b4a2213e3ae","manifest.webmanifest":"bb7bd6924c3a28ce","style.css":"c41c5aab66f3a5ba"};
 const CACHE = `gym-growth-${VERSION}`;
 
 // 웹에 새 파일이 퍼지는 동안 옛 파일이 섞여 올 수 있다.
