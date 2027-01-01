@@ -1,4 +1,5 @@
 import { TYPES, MUSCLES } from './catalog.js';
+import { VERSION } from './version.js';
 import * as C from './calc.js';
 import { createFoodUI } from './ui-food.js';
 import { createStore, parseBackup, toBackup, KEY } from './store.js';
@@ -306,7 +307,8 @@ function settingsView() {
   <section class="card"><h2>운동 구성</h2><p class="dim">이 순서대로 다음 운동이 정해져요.</p>${rows(st.routines, (r) => `<button class="plain" data-act="routine" data-id="${esc(r.id)}"><span class="row"><span>${esc(r.name)}</span><span class="dim">${r.items.reduce((a, x) => a + x.sets, 0)}세트 ›</span></span></button>`)}</section>
   <section class="card"><h2>종목</h2>${rows(st.exercises, (e) => `<button class="plain" data-act="exercise" data-id="${esc(e.id)}"><span class="row"><span>${esc(e.name)}</span><span class="dim">${e.low}~${e.high}회 · ${fmt(e.step, 2)}kg씩 ›</span></span></button>`)}<button data-act="exercise" style="width:100%;margin-top:8px">종목 만들기</button></section>
   ${st.weights.length ? `<section class="card"><h2>체중 기록</h2>${rows([...st.weights].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30), (w) => `<div class="row"><span>${mdw(dayTs(w.date))}</span><span>${fmt(w.kg)}kg <button data-act="delweight" data-id="${w.date}">삭제</button></span></div>`)}</section>` : ''}
-  ${st.runs.length ? `<section class="card"><h2>러닝 기록</h2>${rows([...st.runs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30), (r) => `<div class="row"><span>${mdw(dayTs(r.date))}</span><span>${fmt(r.km, 2)}km · ${fmt(r.min)}분 <button data-act="delrun" data-id="${esc(r.id)}">삭제</button></span></div>`)}</section>` : ''}`;
+  ${st.runs.length ? `<section class="card"><h2>러닝 기록</h2>${rows([...st.runs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30), (r) => `<div class="row"><span>${mdw(dayTs(r.date))}</span><span>${fmt(r.km, 2)}km · ${fmt(r.min)}분 <button data-act="delrun" data-id="${esc(r.id)}">삭제</button></span></div>`)}</section>` : ''}
+  <p class="dim" style="text-align:center">앱 버전 ${VERSION}</p>`;
 }
 async function editRoutine(id) {
   for (;;) {
@@ -533,4 +535,4 @@ addEventListener('storage', (ev) => {
 render();
 checkForgotten();
 navigator.storage?.persist?.();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* 다음에 열 때 다시 시도한다 */ });
