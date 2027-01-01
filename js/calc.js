@@ -31,6 +31,17 @@ export function sessionStats(s, now = null) {
   return { volume, minutes, sets: sum(s.entries.map((e) => working(e.sets).length)), perMin: minutes > 0 ? volume / minutes : null };
 }
 
+/** 다음 세트 입력칸에 미리 채울 값 */
+export function nextDraft(e) {
+  const done = working(e.sets);
+  const goal = e.plan[done.length], was = e.plan[done.length - 1];
+  const last = done.at(-1) ?? e.sets.at(-1);
+  if (!last) return { w: goal?.w ?? null, r: goal?.r ?? null };
+  if (!goal || goal.r === null) return { w: last.w, r: last.r };
+  const changed = was && last.w !== was.w && goal.w === was.w;
+  return { w: changed ? last.w : goal.w, r: goal.r };
+}
+
 /** 지난번 세트와 비교한 운동 중 참고 표시 */
 export function setMark(type, cur, prev) {
   if (!prev) return '';

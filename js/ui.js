@@ -133,10 +133,7 @@ function current() {
   return { a, i, e: a.entries[i] };
 }
 function draftOf(e) {
-  const n = C.working(e.sets).length;
-  const k = `${e.ex}:${e.sets.length}`;
-  const p = e.plan[n] ?? e.sets.at(-1) ?? e.plan.at(-1);
-  return (drafts[k] ??= { w: p?.w ?? null, r: p?.r ?? null });
+  return (drafts[`${e.ex}:${e.sets.length}`] ??= C.nextDraft(e));
 }
 function activeView() {
   const { a, i, e } = current();
