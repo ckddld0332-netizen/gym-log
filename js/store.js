@@ -1,8 +1,12 @@
 // 저장, 불러오기, 백업 파일
+import { MEALS } from './food.js';
 import { defaultExercises, defaultRoutines, TYPES, MUSCLES } from './catalog.js';
 
 export const KEY = 'gym-growth';
 const APP = 'gym-growth';
+
+// 식단은 나중에 추가됐다. 예전 기록에 없으면 이 값으로 채운다
+const foodDefaults = () => ({ foods: [], aliases: {}, days: {}, goals: { kcal: 2700, proteinPerKg: 1.6, weight: null, changedAt: null } });
 
 export const newState = () => ({
   version: 1,
@@ -14,10 +18,12 @@ export const newState = () => ({
   active: null,
   nextRoutine: 'A',
   lastBackupAt: null,
+  ...foodDefaults(),
 });
 
 const num = (x, min = 0) => typeof x === 'number' && Number.isFinite(x) && x >= min;
 const str = (x) => typeof x === 'string' && x.length > 0;
+const obj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const list = (x, ok) => Array.isArray(x) && x.every((v) => v && typeof v === 'object' && ok(v));
 
 function valid(s) {
@@ -33,6 +39,10 @@ function valid(s) {
     && list(s.sessions, session)
     && (s.active === null || session(s.active))
     && list(s.weights, (w) => /^\d{4}-\d\d-\d\d$/.test(w.date) && num(w.kg, 1))
+    && list(s.foods, (f) => str(f.id) && str(f.name) && Array.isArray(f.aliases) && f.aliases.every(str) && typeof f.unit === 'string' && (f.g === null || num(f.g, 0.1)) && num(f.kcal) && num(f.protein))
+    && obj(s.aliases) && Object.values(s.aliases).every(str)
+    && obj(s.days) && Object.entries(s.days).every(([d, v]) => /^\d{4}-\d\d-\d\d$/.test(d) && list(v?.items, (i) => MEALS.includes(i.meal) && str(i.name) && typeof i.unit === 'string' && num(i.amount, 0.01) && num(i.kcal) && num(i.protein)))
+    && obj(s.goals) && num(s.goals.kcal, 1) && num(s.goals.proteinPerKg, 0.1) && (s.goals.weight === null || num(s.goals.weight, 1))
     && list(s.runs, (r) => str(r.id) && /^\d{4}-\d\d-\d\d$/.test(r.date) && num(r.km) && num(r.min));
 }
 
@@ -41,6 +51,7 @@ export const toBackup = (state) => JSON.stringify({ app: APP, state }, null, 1);
 export function parseBackup(text) {
   let data;
   try { data = JSON.parse(text); } catch { data = null; }
+  if (obj(data?.state)) data.state = { ...foodDefaults(), ...data.state };
   if (data?.app !== APP || !valid(data.state)) throw new Error('이 앱의 백업 파일이 아니거나 내용이 손상됐어요.');
   return data.state;
 }

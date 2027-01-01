@@ -1,9 +1,9 @@
 // 앱 파일을 저장해 두고 인터넷 없이 연다. 파일을 고치면 VERSION을 올린다.
 // 새 버전은 운동 중에 바뀌지 않도록 앱을 완전히 닫았다 열 때 적용된다.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `gym-growth-${VERSION}`;
 const FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
-  'js/ui.js', 'js/calc.js', 'js/store.js', 'js/catalog.js'];
+  'js/ui.js', 'js/calc.js', 'js/store.js', 'js/catalog.js', 'js/ui-food.js', 'js/food.js', 'js/foods.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))));

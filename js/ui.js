@@ -1,6 +1,7 @@
 import { TYPES, MUSCLES } from './catalog.js';
 import * as C from './calc.js';
-import { createStore, parseBackup, toBackup } from './store.js';
+import { createFoodUI } from './ui-food.js';
+import { createStore, parseBackup, toBackup, KEY } from './store.js';
 
 const store = createStore(localStorage);
 const S = () => store.state;
@@ -78,7 +79,7 @@ function render() {
   document.body.classList.toggle('training', training);
   document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === tab));
   view.innerHTML = training ? activeView() : detailId && sessionOf(detailId) ? detailView()
-    : tab === 'growth' ? growthView() : tab === 'settings' ? settingsView() : todayView();
+    : tab === 'food' ? food.foodView() : tab === 'growth' ? growthView() : tab === 'settings' ? settingsView() : todayView();
   tick();
 }
 
@@ -119,6 +120,7 @@ function todayView() {
     <div><span class="dim">체중</span><b>${bw ? `${fmt(bw)}kg` : '-'}</b></div>
     <button data-act="weight" style="grid-column:1/-1">체중 입력</button>
   </section>
+  ${food.todayCard()}
   ${recent.length ? `<section class="card"><h2>지난 운동</h2><div class="list">${recent.slice(0, 20).map(sessionRow).join('')}</div></section>` : `<section class="card"><p>아직 기록이 없어요. 백업 파일이 있으면 먼저 가져오세요.</p><button data-act="import">기록 가져오기</button></section>`}`;
 }
 function sessionRow(s) {
@@ -378,7 +380,7 @@ function importBackup() {
     if (!ok) return;
     next.lastBackupAt = Date.now(); // 방금 가져온 파일이 곧 백업이다
     if (!store.replace(next)) return toast('저장하지 못했어요. 지금 기록은 그대로예요.');
-    store.recovered = false; drafts = {}; detailId = null;
+    store.recovered = false; food.reset(); drafts = {}; detailId = null;
     render();
     toast('기록을 가져왔어요.');
   };
@@ -408,7 +410,10 @@ async function checkForgotten() {
   if (await ask('운동을 마쳤나요?', text, any ? '그때로 종료' : '닫기')) endSession(last);
 }
 
+const food = createFoodUI({ S, commit, render, sheet, ask, field, numAttr, esc, fmt, toast, ymd, dayTs, mdw, bodyWeight, uid, dlg });
 const acts = {
+  ...food.acts,
+  foodtoday: () => { food.acts.foodtoday(); acts.tab({ id: 'food' }); },
   tab: (d) => { tab = d.id; detailId = null; render(); scrollTo(0, 0); },
   detail: (d) => { detailId = d.id; render(); scrollTo(0, 0); },
   back: () => { detailId = null; render(); scrollTo(0, 0); },
@@ -508,6 +513,8 @@ view.addEventListener('input', (ev) => {
   draftOf(current().e)[k] = ev.target.value === '' ? null : Number(ev.target.value);
   updateLoad();
 });
+view.addEventListener('input', food.onInput);
+for (const t of ['click', 'keyup']) view.addEventListener(t, food.onCaret);
 view.addEventListener('focusin', (ev) => { if (ev.target.dataset.draft) ev.target.select(); });
 view.addEventListener('change', (ev) => {
   if (ev.target.name === 'gex') { g.ex = ev.target.value; render(); }
@@ -519,7 +526,9 @@ function tick() {
 setInterval(tick, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); checkForgotten(); } });
 // 다른 탭에서 바뀐 기록을 덮어쓰지 않게 다시 읽는다
-addEventListener('storage', () => { store.reload(); drafts = {}; render(); });
+addEventListener('storage', (ev) => {
+  if (ev.key !== KEY) return;
+  store.reload(); food.reset(); drafts = {}; render(); });
 
 render();
 checkForgotten();
